@@ -6,11 +6,14 @@
 
 x-backend-settings: &backend-settings
   environment:
-    CVAT_POSTGRES_HOST:
-    CVAT_POSTGRES_PORT:
-    CVAT_POSTGRES_DBNAME:
-    CVAT_POSTGRES_USER:
+    CVAT_POSTGRES_HOST:  $CVAT_POSTGRES_HOST
+    CVAT_POSTGRES_PORT: $CVAT_POSTGRES_PORT
+    CVAT_POSTGRES_DBNAME: $CVAT_POSTGRES_DBNAME
+    CVAT_POSTGRES_USER: $CVAT_POSTGRES_USER
     CVAT_POSTGRES_PASSWORD_FILE: /run/secrets/postgres_password
+      # Optional but recommended for proper host checks & links in UI
+    CVAT_HOST: ${CVAT_HOST}
+    ALLOWED_HOSTS: ${ALLOWED_HOSTS:-localhost,127.0.0.1}
   secrets:
     - postgres_password
 
@@ -19,7 +22,15 @@ services:
     deploy:
       replicas: 0
 
-  cvat_server: *backend-settings
+  cvat_server:
+    <<: *backend-settings
+    ports:
+      - "${CVAT_PORT:-8888}:8080"     # Access at http://192.168.50.247:${CVAT_PORT:-8888}
+    volumes:
+      - /opt/cvat/data:/home/django/data
+      - /opt/cvat/logs:/home/django/logs
+
+  # Make every worker use the same external DB + secret
   cvat_worker_utils: *backend-settings
   cvat_worker_annotation: *backend-settings
   cvat_worker_export: *backend-settings

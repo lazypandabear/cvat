@@ -3,7 +3,7 @@
 #
 # SPDX-License-Identifier: MIT
 
-name: cvat
+name: nexbt
 
 x-backend-env: &backend-env
   CVAT_POSTGRES_HOST: cvat_db
@@ -116,6 +116,7 @@ services:
       cvat:
         aliases:
           - cvat-server
+      pgnet:
 
   cvat_worker_utils:
     container_name: cvat_worker_utils
@@ -265,7 +266,7 @@ services:
     container_name: traefik
     restart: always
     ports:
-      - 8080:8080
+      - 8888:8080
       - 8090:8090
     environment:
       CVAT_HOST: ${CVAT_HOST:-localhost}
@@ -428,3 +429,6 @@ volumes:
 
 networks:
   cvat:
+    name: cvat
+  pgnet:
+    external: true
